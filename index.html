@@ -55,7 +55,7 @@ header{height:52px}.brand{font-size:15px}.mark{background:linear-gradient(145deg
 <nav class="nav" id="nav" style="display:none"><button data-go="home" class="active"><b>⌂</b>HOME</button><button data-go="levels"><b>✦</b>LEVELS</button><button data-go="shop"><b>🛍</b>SHOP</button><button data-go="settings"><b>⚙</b>SETTINGS</button></nav>
 </main><div id="toast" class="toast"></div><div id="pauseModal" class="pauseveil"><div class="pausecard"><div class="eyebrow">TAKE A LITTLE BREAK</div><h1>PAUSED</h1><div class="pauseicon">⏸️</div><button class="primary wide" id="resumeGame">RESUME PLAY</button><button class="dark wide" id="restartGame" style="margin-top:10px">RESTART LEVEL</button><button class="dark wide" id="quitGame" style="margin-top:10px">EXIT TO HOME</button></div></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from './three.module.js';
 const $=id=>document.getElementById(id);
 const defaults={coins:0,level:1,stars:0,lives:5,boosters:{hammer:3,shuffle:3,rainbow:3,rocket:3},lastGift:'',dailyDay:0,music:true,sound:true,vibe:true};
 let data={...defaults,boosters:{...defaults.boosters}};
@@ -97,5 +97,5 @@ document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.b
 $('musicToggle').textContent=data.music?'ON':'OFF';$('soundToggle').textContent=data.sound?'ON':'OFF';$('vibeToggle').textContent=data.vibe?'ON':'OFF';$('musicToggle').onclick=()=>{data.music=!data.music;$('musicToggle').textContent=data.music?'ON':'OFF';persist();music();if(data.music)sfx(660)};$('soundToggle').onclick=()=>{data.sound=!data.sound;$('soundToggle').textContent=data.sound?'ON':'OFF';persist();if(data.sound)sfx(660)};$('vibeToggle').onclick=()=>{data.vibe=!data.vibe;$('vibeToggle').textContent=data.vibe?'ON':'OFF';persist()};
 $('settingsHome').onclick=()=>go('home');$('reset').onclick=()=>{if(confirm('Reset all Sugar Quest progress on this device?')){localStorage.removeItem('sugarquest-final-v1');data={...defaults,boosters:{...defaults.boosters}};persist();go('start')}};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx(500);go(b.dataset.go)});$('startPlay').addEventListener('click',()=>{});window.addEventListener('resize',resize);
-init3D();paint();
+try{init3D();paint()}catch(err){console.error('Sugar Quest graphics startup failed:',err);paint();$('message').textContent='3D graphics could not start on this browser. Please update Chrome and reload.';toast('Graphics startup error — reload the game.');}
 </script></body></html>
