@@ -24,6 +24,39 @@ button{border:0;border-radius:14px;padding:12px 16px;font:1000 13px Nunito,syste
 .soundrow{display:flex;gap:7px}.soundrow button{padding:8px 10px}
 .toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:#fff1c6;color:#352044;padding:10px 16px;border-radius:15px;font-size:12px;font-weight:1000;box-shadow:0 8px 25px #0008;z-index:20;display:none}
 @media(max-width:370px){.app{padding:12px}.hero h1{font-size:27px}.tile{border-radius:9px}.board{gap:4px}.brand{font-size:13px}}
+
+/* Premium polish: animated realm lighting, richer depth and tactile candy tiles */
+body{background:radial-gradient(ellipse at 15% 0%,#68418c88 0,transparent 38%),radial-gradient(ellipse at 100% 65%,#9d3d7560 0,transparent 34%),linear-gradient(160deg,#100b25,#17102f 55%,#0c1026);background-size:140% 140%;animation:realmGlow 18s ease-in-out infinite alternate}
+@keyframes realmGlow{0%{background-position:0% 0%,100% 60%,50% 50%}100%{background-position:65% 30%,20% 90%,50% 50%}}
+.app:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(2px 2px at 12% 18%,#fff 40%,transparent 60%),radial-gradient(2px 2px at 78% 24%,#ffe6a8 40%,transparent 60%),radial-gradient(1px 1px at 42% 72%,#fff 40%,transparent 60%),radial-gradient(2px 2px at 88% 86%,#d6b6ff 40%,transparent 60%);background-size:260px 260px;animation:starDrift 28s linear infinite}
+@keyframes starDrift{to{background-position:260px 520px,520px 260px,260px 0,0 260px}}
+.brandmark{box-shadow:0 0 0 4px #ff9cc81c,0 8px 25px #ff6eae66;animation:brandFloat 3.2s ease-in-out infinite}
+@keyframes brandFloat{50%{transform:translateY(-3px) rotate(4deg)}}
+.wallet{box-shadow:inset 0 1px #ffffff18,0 6px 18px #0004}
+.hero{background:radial-gradient(circle at 86% 15%,#ffb8d655,transparent 30%),linear-gradient(125deg,#34245e,#69418c 58%,#a94f87);box-shadow:0 18px 48px #07041499,inset 0 1px #ffffff2b}
+.hero:after{animation:candyFloat 4s ease-in-out infinite;filter:drop-shadow(0 14px 18px #1b102c99)}
+@keyframes candyFloat{0%,100%{transform:translateY(0) rotate(13deg)}50%{transform:translateY(-9px) rotate(20deg)}}
+.panel,.stat,.goalbar{box-shadow:0 14px 32px #07051555,inset 0 1px #ffffff0c}
+button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.primary{box-shadow:0 5px 0 #a83d79,0 10px 24px #ff69a944}
+.nav{box-shadow:0 12px 36px #05030f99,inset 0 1px #ffffff18}
+.board-wrap{background:linear-gradient(145deg,#8a5ab0,#382456 60%,#211638);box-shadow:0 18px 42px #05030f99,inset 0 1px #ffffff44}
+.tile{border:1px solid #ffffff99;box-shadow:inset 0 2px 0 #ffffffa8,inset 0 -5px 0 #9672b6,0 4px 8px #110b25aa;transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .16s,box-shadow .16s;animation:tileEnter .28s both}
+.tile:nth-child(3n){animation-delay:.025s}.tile:nth-child(4n){animation-delay:.05s}
+@keyframes tileEnter{from{opacity:.25;transform:scale(.78) translateY(5px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.tile:before{content:"";position:absolute;inset:2px 3px auto;height:28%;border-radius:9px;background:linear-gradient(#ffffff66,transparent);pointer-events:none}
+.tile.sel{outline:3px solid #fff18a;box-shadow:0 0 0 5px #ffe78b33,0 0 22px #ffe78b88;transform:scale(.9)}
+.tile.pop{animation:pop .24s ease}
+.mapnode .node{transition:transform .2s,filter .2s,box-shadow .2s}
+.mapnode .node:not(:disabled):hover{transform:translateY(-3px) scale(1.06);box-shadow:0 0 22px #ffd36e66,0 5px 0 #171129}
+.boost{box-shadow:inset 0 1px #ffffff14,0 5px 14px #08051655;transition:transform .15s,filter .15s}
+.boost:active{transform:scale(.96)}
+.field{box-shadow:inset 0 3px 12px #05030f66}
+.field:focus{box-shadow:0 0 0 3px #b68cff25,0 0 20px #b68cff25}
+.screen.active{animation:screenReveal .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes screenReveal{from{opacity:0;transform:translateY(12px) scale(.99);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style></head><body><main class="app">
 <header><div class="brand"><div class="brandmark">🍬</div><div>SUGAR QUEST <span style="color:#b99cff">/</span> KINGDOM</div></div><div class="wallet">🪙 <span id="coins">250</span></div></header>
 
@@ -89,7 +122,7 @@ $("rainbow").onclick=()=>useBoost("rainbow");function useBoost(k){if(profile.boo
 function audio(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx}
 function tone(f,d=.12){if(!sound)return;try{let a=audio(),o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch{}}
 function sfx(k){if(k==="win"){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22),i*100))}else if(k==="match"){tone(660);setTimeout(()=>tone(880),70)}else tone(440,.06)}
-$("musicBtn").onclick=()=>{music=!music;$("musicBtn").textContent=music?"♫ MUSIC ON":"♫ MUSIC OFF";if(musicTimer)clearInterval(musicTimer);if(music){audio();let seq=[392,494,587,659,587,494,440,523];musicTimer=setInterval(()=>tone(seq[note++%seq.length],.18),300)}};
+$("musicBtn").onclick=()=>{music=!music;$("musicBtn").textContent=music?"♫ MUSIC ON":"♫ MUSIC OFF";if(musicTimer)clearInterval(musicTimer);if(music){audio();let seq=[392,494,587,659,587,494,440,523,392,494,659,784,659,587,494,440];musicTimer=setInterval(()=>{let f=seq[note++%seq.length];tone(f,.24);if(note%4===0)setTimeout(()=>tone(f/2,.32),35)},360)}};
 $("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"🔊 SOUND ON":"🔇 SOUND OFF";if(sound)sfx("match")};
 let cached=localStorage.getItem("sugarquest-profile");if(cached)try{profile={...profile,...JSON.parse(cached),boosters:{...profile.boosters,...(JSON.parse(cached).boosters||{})}}}catch{}paint();go("auth");
 </script></body></html>
