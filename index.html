@@ -60,7 +60,7 @@ const $=id=>document.getElementById(id);
 const defaults={coins:0,level:1,stars:0,lives:5,boosters:{hammer:3,shuffle:3,rainbow:3,rocket:3},lastGift:'',dailyDay:0,music:true,sound:true,vibe:true};
 let data={...defaults,boosters:{...defaults.boosters}};
 try{const saved=JSON.parse(localStorage.getItem('sugarquest-v2')||'null');if(saved)data={...data,...saved,boosters:{...data.boosters,...saved.boosters}}}catch{}
-let scene,camera,renderer,raycaster,pointer,board=[],meshes=[],selected=null,dragStart=null,moves=25,score=0,goal=12,combo=1,activeLevel=1,animating=false,boostMode='',audioCtx=null,musicTimer=null,musicStep=0,particles=[];
+let scene,camera,renderer,raycaster,pointer,board=[],meshes=[],selected=null,dragStart=null,moves=15,score=0,goal=12,goalTotal=12,targetCounts=[4,4,4],combo=1,activeLevel=1,animating=false,boostMode='',audioCtx=null,musicTimer=null,musicStep=0,particles=[];
 const colors=[0xff5e9f,0xffc84e,0x8d6bff,0x49d8c0,0x65aaff,0xff8a50];
 const candyEmoji=['🍓','🍋','🍇','🍏','🫐','🍊'];
 function persist(){localStorage.setItem('sugarquest-v2',JSON.stringify(data));paint()}
