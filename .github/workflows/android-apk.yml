@@ -29,13 +29,43 @@ jobs:
           java-version: '17'
       - name: Install Capacitor
         run: npm install
-      - name: Prepare web assets
+      - name: Prepare web assets and bundle AdMob bridge
         run: |
           mkdir -p www
           cp index.html hero.svg three.module.js www/
+          npx esbuild admob-entry.js --bundle --format=esm --outfile=www/admob.js
       - name: Create Android project
         run: npx cap add android
-      - name: Sync game files
+      - name: Configure AdMob application ID
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          xml = manifest.read_text()
+          marker = '<application'
+          pos = xml.find('>', xml.find(marker))
+          if pos < 0:
+              raise SystemExit("Android application tag not found")
+          meta = '\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id" />'
+          if 'com.google.android.gms.ads.APPLICATION_ID' not in xml:
+              xml = xml[:pos+1] + meta + xml[pos+1:]
+          manifest.write_text(xml)
+          values = Path("android/app/src/main/res/values")
+          values.mkdir(parents=True, exist_ok=True)
+          strings = values / "strings.xml"
+          if strings.exists():
+              sx = strings.read_text()
+          else:
+              sx = '<?xml version="1.0" encoding="utf-8"?>\\n<resources>\\n</resources>\\n'
+          entry = '<string name="admob_app_id">ca-app-pub-5807871910000808~2272672945</string>'
+          if 'name="admob_app_id"' in sx:
+              import re
+              sx = re.sub(r'<string name="admob_app_id">.*?</string>', entry, sx)
+          else:
+              sx = sx.replace('</resources>', '    ' + entry + '\\n</resources>')
+          strings.write_text(sx)
+          PY
+      - name: Sync game files and native plugins
         run: npx cap sync android
       - name: Build debug APK
         run: |
