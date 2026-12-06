@@ -205,6 +205,24 @@ $('soundToggle').onclick=()=>{data.sound=!data.sound;$('soundToggle').textConten
 $('vibeToggle').onclick=()=>{data.vibe=!data.vibe;$('vibeToggle').textContent=data.vibe?'ON':'OFF';save()};
 $('languageToggle').onclick=()=>toast('English is currently selected.');$('rateGame').onclick=()=>toast('Thanks for playing Sugar Quest!');$('shareGame').onclick=()=>{if(navigator.share)navigator.share({title:'Sugar Quest',text:'Play Sugar Quest with me!',url:location.href}).catch(()=>{});else toast('Copy the game link from your browser.')};
 $('reset').onclick=()=>{if(confirm('Reset all Sugar Quest progress?')){localStorage.removeItem(STORE);data={...base,boosters:{...base.boosters}};save();go('start')}};
+// Reliable capture-phase navigation: keeps page buttons working even if a child handler is interrupted.
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-go]');
+ if(!b)return;
+ const routes={
+  startPlay:()=>{sfx(700);if(window.sqUser){go('home');musicStart()}else{go('account');$('authStatus').textContent='Please create an account or login before playing.'}},
+  openAccount:()=>go('account'),authBack:()=>go('start'),
+  continue:()=>startLevel(data.level),openMap:()=>go('levels'),mapHome:()=>go('home'),
+  openShop:()=>go('shop'),shopHome:()=>go('home'),settingsHome:()=>go('home'),
+  daily:()=>go('dailyPage'),dailyBack:()=>go('home'),shopDaily:()=>go('dailyPage'),
+  quitGame:()=>go('home'),failMap:()=>{$('failModal').classList.remove('show');locked=false;go('levels')},
+  victoryHome:()=>go('home'),nextLevel:()=>startLevel(data.level)
+ };
+ const action=routes[b.id]||(b.hasAttribute('data-go')?()=>go(b.dataset.go):null);
+ if(!action)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ try{action()}catch(err){console.error('Sugar Quest navigation error:',err);toast('Page open nahi hua. Please reload game.')}
+},true);
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 window.addEventListener('resize',resize);paintUI();drawLevels();resize();go('account');
 })();
