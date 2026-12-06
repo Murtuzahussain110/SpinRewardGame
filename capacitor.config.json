@@ -1,0 +1,11 @@
+{
+  "appId": "com.sweetkingdom.game",
+  "appName": "Sugar Quest",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
