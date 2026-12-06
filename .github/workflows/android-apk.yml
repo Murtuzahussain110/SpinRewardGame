@@ -29,6 +29,10 @@ jobs:
           java-version: '17'
       - name: Install Capacitor
         run: npm install
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html hero.svg three.module.js www/
       - name: Create Android project
         run: npx cap add android
       - name: Sync game files
