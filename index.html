@@ -115,7 +115,7 @@ window.addEventListener('resize',resize);paintUI();drawLevels();resize();go('sta
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,updateProfile,signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore,doc,setDoc,getDoc,serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyAIP-Jdjj2e8iBW6V6i-wC5j6B6iEk1s9Gg",authDomain:"sweet-kingdom-e4976.firebaseapp.com",projectId:"sweet-kingdom-e4976",storageBucket:"sweet-kingdom-e4976.firebasestorage.app",messagingSenderId:"141106152022",appId:"1:141106152022:web:7bd770b1637faa0448b1f7",measurementId:"G-ZXK2BE2FP2"};
+const cfg={apiKey:"AIzaSyCkRtYjOum--sO3146rdJyTRKP0P3DMyV0",authDomain:"sweet-kingdom-e4976.firebaseapp.com",projectId:"sweet-kingdom-e4976",storageBucket:"sweet-kingdom-e4976.firebasestorage.app",messagingSenderId:"141106152022",appId:"1:141106152022:web:7bd770b1637faa0448b1f7",measurementId:"G-ZXK2BE2FP2"};
 const $=id=>document.getElementById(id);let auth,db,mode="signup",currentUser=null;
 function status(t){$("authStatus").textContent=t}
 try{const app=initializeApp(cfg);auth=getAuth(app);db=getFirestore(app);status("Firebase connected. Create your account or login.");}catch(e){status("Firebase setup error: "+e.message)}
