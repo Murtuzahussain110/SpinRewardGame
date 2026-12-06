@@ -48,6 +48,21 @@ jobs:
         run: npx cap add android
       - name: Sync Android project
         run: npx cap sync android
+      - name: Add Google test AdMob App ID to Android manifest
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          app_id = 'ca-app-pub-3940256099942544~3347511713'
+          tag = f'<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}" />'
+          if 'com.google.android.gms.ads.APPLICATION_ID' not in s:
+              if '</application>' not in s:
+                  raise SystemExit('AndroidManifest.xml has no application element')
+              s = s.replace('</application>', f'        {tag}\\n    </application>')
+              p.write_text(s)
+          print('AdMob test App ID configured in AndroidManifest.xml')
+          PY
       - name: Build preview APK
         run: |
           cd android
