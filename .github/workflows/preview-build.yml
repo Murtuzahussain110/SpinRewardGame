@@ -7,6 +7,7 @@ on:
       - 'hero.svg'
       - 'three.module.js'
       - 'package.json'
+      - 'auth-entry.js'
       - 'capacitor.config.json'
       - '.github/workflows/preview-build.yml'
 permissions:
@@ -43,6 +44,7 @@ jobs:
           mkdir -p www
           cp index.html hero.svg three.module.js www/
           npx esbuild admob-entry.js --bundle --format=esm --outfile=www/admob.js
+          npx esbuild auth-entry.js --bundle --format=esm --outfile=www/auth.js
           cd www && zip -r ../Sugar-Quest-Web-Preview.zip .
       - name: Create Android project
         run: npx cap add android
