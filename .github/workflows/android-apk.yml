@@ -2,7 +2,7 @@ name: Build Sugar Quest Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, sugar-quest-full-redesign]
     paths:
       - 'index.html'
       - 'hero.svg'
@@ -57,7 +57,7 @@ jobs:
               sx = strings.read_text()
           else:
               sx = '<?xml version="1.0" encoding="utf-8"?>\\n<resources>\\n</resources>\\n'
-          entry = '<string name="admob_app_id">ca-app-pub-5807871910000808~2272672945</string>'
+          entry = '<string name="admob_app_id">ca-app-pub-7571534528253943~3983611370</string>'
           if 'name="admob_app_id"' in sx:
               import re
               sx = re.sub(r'<string name="admob_app_id">.*?</string>', entry, sx)
