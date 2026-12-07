@@ -11,7 +11,7 @@ on:
       - 'capacitor.config.json'
       - '.github/workflows/preview-build.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   preview:
     runs-on: ubuntu-latest
@@ -43,8 +43,9 @@ jobs:
         run: |
           mkdir -p www
           cp index.html hero.svg three.module.js www/
-          npx esbuild admob-entry.js --bundle --format=esm --outfile=www/admob.js
-          npx esbuild auth-entry.js --bundle --format=esm --outfile=www/auth.js
+          npx esbuild admob-entry.js --bundle --format=esm --outfile=admob.js
+          npx esbuild auth-entry.js --bundle --format=esm --outfile=auth.js
+          cp admob.js auth.js www/
           cd www && zip -r ../Sugar-Quest-Web-Preview.zip .
       - name: Create Android project
         run: npx cap add android
@@ -70,6 +71,15 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+      - name: Publish browser bundles to preview branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add auth.js admob.js
+          if ! git diff --cached --quiet; then
+            git commit -m 'Build browser bundles for Sugar Quest preview'
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
       - name: Upload preview files
         uses: actions/upload-artifact@v4
         with:
