@@ -9,6 +9,7 @@ on:
       - 'three.module.js'
       - 'package.json'
       - 'capacitor.config.json'
+      - 'admob-entry.js'
       - '.github/workflows/android-apk.yml'
 permissions:
   contents: read
