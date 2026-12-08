@@ -1,5 +1,5 @@
 name: Build Sugar Quest Android APK
-# Rebuild after fruit identity and visible timer fixes
+# Rebuild after fruit identity, timer, and save reliability fixes
 on:
   workflow_dispatch:
   push:
