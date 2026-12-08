@@ -8,6 +8,7 @@ on:
       - 'three.module.js'
       - 'package.json'
       - 'auth-entry.js'
+      - 'admob-entry.js'
       - 'capacitor.config.json'
       - '.github/workflows/preview-build.yml'
 permissions:
