@@ -14,31 +14,49 @@ let initialized = false;
 let bannerVisible = false;
 let interstitialBusy = false;
 
+function describeAdError(error) {
+  if (error && typeof error === 'object') {
+    const parts = [error.message, error.code, error.cause?.message].filter(Boolean);
+    if (parts.length) return parts.join(' | ').slice(0, 180);
+  }
+  return String(error || 'Unknown AdMob error').slice(0, 180);
+}
+
 async function initializeAds() {
   if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
     throw new Error('Ads are available in the Android app, not the browser preview.');
   }
-  if (!initialized) {
-    await AdMob.initialize();
-    initialized = true;
+  try {
+    if (!initialized) {
+      await AdMob.initialize();
+      initialized = true;
+    }
+    const consent = await AdMob.requestConsentInfo();
+    if (consent.isConsentFormAvailable && consent.status === AdmobConsentStatus.REQUIRED) {
+      await AdMob.showConsentForm();
+    }
+    const refreshed = await AdMob.requestConsentInfo();
+    if (!refreshed.canRequestAds) throw new Error('Consent is required before ads can load. Check the AdMob privacy & messaging setup.');
+  } catch (error) {
+    console.error('[Sugar Quest AdMob] Initialization/consent failed:', error);
+    throw new Error('AdMob setup: ' + describeAdError(error));
   }
-  const consent = await AdMob.requestConsentInfo();
-  if (consent.isConsentFormAvailable && consent.status === AdmobConsentStatus.REQUIRED) {
-    await AdMob.showConsentForm();
-  }
-  const refreshed = await AdMob.requestConsentInfo();
-  if (!refreshed.canRequestAds) throw new Error('Ad consent is not ready yet.');
 }
 
 window.sqShowRewardAd = async () => {
-  await initializeAds();
-  await AdMob.prepareRewardVideoAd({ adId: TEST_REWARDED_AD_UNIT, isTesting: true });
-  const reward = await AdMob.showRewardVideoAd();
-  if (reward && Number(reward.amount) > 0) {
-    window.sqGrantAdCoins?.(50);
-    return true;
+  try {
+    await initializeAds();
+    await AdMob.prepareRewardVideoAd({ adId: TEST_REWARDED_AD_UNIT, isTesting: true });
+    const reward = await AdMob.showRewardVideoAd();
+    if (reward && Number(reward.amount) > 0) {
+      window.sqGrantAdCoins?.(50);
+      return true;
+    }
+    throw new Error('Video closed before reward was earned.');
+  } catch (error) {
+    console.error('[Sugar Quest AdMob] Rewarded ad failed:', error);
+    throw new Error(describeAdError(error));
   }
-  return false;
 };
 
 window.sqShowHomeBanner = async () => {
