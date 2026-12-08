@@ -27,16 +27,18 @@ async function initializeAds() {
     throw new Error('Ads are available in the Android app, not the browser preview.');
   }
   try {
+    // UMP consent must be collected before initializing/requesting ads.
+    let consent = await AdMob.requestConsentInfo();
+    if (consent.isConsentFormAvailable && consent.status === AdmobConsentStatus.REQUIRED) {
+      consent = await AdMob.showConsentForm();
+    }
+    if (!consent.canRequestAds) {
+      throw new Error('Consent is not ready for ad requests. Check the published AdMob privacy message and try again.');
+    }
     if (!initialized) {
       await AdMob.initialize();
       initialized = true;
     }
-    const consent = await AdMob.requestConsentInfo();
-    if (consent.isConsentFormAvailable && consent.status === AdmobConsentStatus.REQUIRED) {
-      await AdMob.showConsentForm();
-    }
-    const refreshed = await AdMob.requestConsentInfo();
-    if (!refreshed.canRequestAds) throw new Error('Consent is required before ads can load. Check the AdMob privacy & messaging setup.');
   } catch (error) {
     console.error('[Sugar Quest AdMob] Initialization/consent failed:', error);
     throw new Error('AdMob setup: ' + describeAdError(error));
