@@ -35,10 +35,23 @@ jobs:
         run: |
           mkdir -p www
           cp index.html hero.svg three.module.js www/
-          npx esbuild admob-entry.js --bundle --format=iife --target=es2020 --outfile=www/admob.js
-          test -s www/admob.js
-          grep -q 'sqShowRewardAd' www/admob.js
-          echo "AdMob bridge bundle verified"
+          npx esbuild admob-entry.js --bundle --format=iife --target=es2020 --outfile=/tmp/admob-bridge.js
+          test -s /tmp/admob-bridge.js
+          grep -q 'sqShowRewardAd' /tmp/admob-bridge.js
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("www/index.html")
+          bridge = Path("/tmp/admob-bridge.js").read_text()
+          page = html.read_text()
+          external = '<script src="./admob.js"></script>'
+          if external not in page:
+              raise SystemExit("AdMob script insertion point not found")
+          page = page.replace(external, '<script>\\n' + bridge + '\\n</script>', 1)
+          html.write_text(page)
+          if 'window.sqShowRewardAd' not in page:
+              raise SystemExit("Inline AdMob bridge verification failed")
+          PY
+          echo "AdMob bridge embedded directly in index.html and verified"
       - name: Create Android project
         run: npx cap add android
       - name: Configure AdMob application ID
