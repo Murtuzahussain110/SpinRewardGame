@@ -3,7 +3,7 @@ import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWith
 import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 
 const cfg = {
-  apiKey: "AIzaSyCkRtYjOum--sO3146rdJyTRKP0P3DMyV0",
+  apiKey: "AIzaSyAIP-Jdjj2e8iBWV6i-wC5jB6iEk1s9Gg",
   authDomain: "sweet-kingdom-e4976.firebaseapp.com",
   projectId: "sweet-kingdom-e4976",
   storageBucket: "sweet-kingdom-e4976.firebasestorage.app",
