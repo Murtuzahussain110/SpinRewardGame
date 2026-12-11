@@ -11,6 +11,7 @@ on:
       - 'package.json'
       - 'capacitor.config.json'
       - 'admob-entry.js'
+      - 'auth-entry.js'
       - '.github/workflows/android-apk.yml'
 permissions:
   contents: read
@@ -35,6 +36,9 @@ jobs:
         run: |
           mkdir -p www
           cp index.html hero.svg three.module.js www/
+          npx esbuild auth-entry.js --bundle --format=esm --target=es2020 --outfile=www/auth.js
+          test -s www/auth.js
+          grep -q 'authSubmit' www/auth.js
           npx esbuild admob-entry.js --bundle --format=iife --target=es2020 --outfile=/tmp/admob-bridge.js
           test -s /tmp/admob-bridge.js
           grep -q 'sqShowRewardAd' /tmp/admob-bridge.js
